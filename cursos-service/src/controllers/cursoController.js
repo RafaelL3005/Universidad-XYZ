@@ -30,12 +30,37 @@ const buscarPorId = (req, res) => {
 };
 
 // Registrar curso
+
 const registrar = (req, res) => {
-    const curso = req.body;
+    const { codigo, nombre, creditos, docente } = req.body;
+
+    // Validar campos obligatorios
+    if (!codigo || !nombre || creditos === undefined || !docente) {
+        return res.status(400).json({
+            mensaje: 'Todos los campos son obligatorios'
+        });
+    }
+
+    // Validar que los créditos sean un número entero positivo
+    if (!Number.isInteger(creditos) || creditos <= 0) {
+        return res.status(400).json({
+            mensaje: 'Los créditos deben ser un número entero positivo'
+        });
+    }
+
+    const curso = { codigo, nombre, creditos, docente };
 
     Curso.crear(curso, (error, resultado) => {
         if (error) {
-            return res.status(500).json({ mensaje: 'Error al registrar curso' });
+            if (error.code === 'ER_DUP_ENTRY') {
+                return res.status(409).json({
+                    mensaje: 'El código del curso ya existe'
+                });
+            }
+
+            return res.status(500).json({
+                mensaje: 'Error al registrar curso'
+            });
         }
 
         res.status(201).json({
@@ -45,23 +70,54 @@ const registrar = (req, res) => {
     });
 };
 
+
 // Actualizar curso
+
 const actualizar = (req, res) => {
     const { id } = req.params;
-    const curso = req.body;
+    const { codigo, nombre, creditos, docente } = req.body;
+
+    // Validar campos obligatorios
+    if (!codigo || !nombre || creditos === undefined || !docente) {
+        return res.status(400).json({
+            mensaje: 'Todos los campos son obligatorios'
+        });
+    }
+
+    // Validar créditos
+    if (!Number.isInteger(creditos) || creditos <= 0) {
+        return res.status(400).json({
+            mensaje: 'Los créditos deben ser un número entero positivo'
+        });
+    }
+
+    const curso = { codigo, nombre, creditos, docente };
 
     Curso.actualizar(id, curso, (error, resultado) => {
         if (error) {
-            return res.status(500).json({ mensaje: 'Error al actualizar curso' });
+            if (error.code === 'ER_DUP_ENTRY') {
+                return res.status(409).json({
+                    mensaje: 'El código del curso ya existe'
+                });
+            }
+
+            return res.status(500).json({
+                mensaje: 'Error al actualizar curso'
+            });
         }
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensaje: 'Curso no encontrado' });
+            return res.status(404).json({
+                mensaje: 'Curso no encontrado'
+            });
         }
 
-        res.json({ mensaje: 'Curso actualizado correctamente' });
+        res.json({
+            mensaje: 'Curso actualizado correctamente'
+        });
     });
 };
+
 
 // Eliminar curso
 const eliminar = (req, res) => {
