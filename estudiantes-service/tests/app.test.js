@@ -1,7 +1,10 @@
+
 const request = require('supertest');
 
 jest.mock('../src/config/db', () => ({
-    query: jest.fn()
+    query: jest.fn((sql, callback) => {
+        callback(null, []);
+    })
 }));
 
 const app = require('../src/app');
@@ -25,7 +28,7 @@ describe('Pruebas del microservicio de estudiantes', () => {
         expect(respuesta.body.mensaje).toBe('Todos los campos son obligatorios');
     });
 
-        test('Debe rechazar un correo con formato inválido', async () => {
+    test('Debe rechazar un correo con formato inválido', async () => {
         const respuesta = await request(app)
             .post('/api/estudiantes')
             .send({
@@ -38,6 +41,15 @@ describe('Pruebas del microservicio de estudiantes', () => {
 
         expect(respuesta.statusCode).toBe(400);
         expect(respuesta.body.mensaje).toBe('El formato del correo no es válido');
+    });
+
+    test('Debe listar todos los estudiantes', async () => {
+        const respuesta = await request(app)
+            .get('/api/estudiantes');
+
+        expect(respuesta.statusCode).toBe(200);
+        expect(Array.isArray(respuesta.body)).toBe(true);
+        expect(respuesta.body).toEqual([]);
     });
 
 });

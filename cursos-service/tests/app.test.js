@@ -1,7 +1,10 @@
+
 const request = require('supertest');
 
 jest.mock('../src/config/db', () => ({
-    query: jest.fn()
+    query: jest.fn((sql, callback) => {
+        callback(null, []);
+    })
 }));
 
 const app = require('../src/app');
@@ -37,6 +40,15 @@ describe('Pruebas del microservicio de cursos', () => {
 
         expect(respuesta.statusCode).toBe(400);
         expect(respuesta.body.mensaje).toBe('Los créditos deben ser un número entero positivo');
+    });
+
+    test('Debe listar todos los cursos', async () => {
+        const respuesta = await request(app)
+            .get('/api/cursos');
+
+        expect(respuesta.statusCode).toBe(200);
+        expect(Array.isArray(respuesta.body)).toBe(true);
+        expect(respuesta.body).toEqual([]);
     });
 
 });

@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 
 const express = require('express');
@@ -17,12 +18,14 @@ app.get('/', (req, res) => {
 
 app.use('/api/estudiantes', createProxyMiddleware({
     target: 'http://estudiantes-service:3001',
-    changeOrigin: true
+    changeOrigin: true,
+    pathRewrite: (path) => `/api/estudiantes${path}`
 }));
 
 app.use('/api/cursos', createProxyMiddleware({
     target: 'http://cursos-service:3002',
-    changeOrigin: true
+    changeOrigin: true,
+    pathRewrite: (path) => `/api/cursos${path}`
 }));
 
 app.listen(PORT, () => {
